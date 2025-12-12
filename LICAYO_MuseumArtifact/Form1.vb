@@ -1,0 +1,186 @@
+﻿Imports System.Data.SqlClient
+Imports MySql.Data.MySqlClient
+Public Class Form1
+
+    Dim conn As MySqlConnection
+    Dim COMMAND As MySqlCommand
+    Private Sub btnConnect_Click(sender As Object, e As EventArgs) Handles btnConnect.Click
+
+        conn = New MySqlConnection
+        conn.ConnectionString = "server=localhost; userid=root; password=root; database=museum_db;"
+
+        Try
+
+            conn.Open()
+            MessageBox.Show("Connected!")
+
+        Catch ex As Exception
+
+            MessageBox.Show(ex.Message)
+            conn.Close()
+
+        End Try
+
+    End Sub
+
+    Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
+
+        Dim query As String = "INSERT INTO `museum_db`.`artifacts_tbl` ( `artifact_name`, `origin_country`, `year_discovered`, `condition` ) VALUES (@artifact_name, @origin_country, @year_discovered, @condition);"
+        Try
+            Using conn As New MySqlConnection("server=localhost; userid=root; password=root; database=museum_db;")
+
+                conn.Open()
+                Using cmd As New MySqlCommand(query, conn)
+
+                    cmd.Parameters.AddWithValue("@artifact_name", txtArtifactName.Text)
+                    cmd.Parameters.AddWithValue("@origin_country", txtCountry.Text)
+                    cmd.Parameters.AddWithValue("@year_discovered", CInt(txtYear.Text))
+                    cmd.Parameters.AddWithValue("@condition", cmbCondition.Text)
+
+                    cmd.ExecuteNonQuery()
+
+                    MessageBox.Show("Artfact Inserted")
+
+                    txtId.Clear()
+                    txtArtifactName.Clear()
+                    txtCountry.Clear()
+                    txtYear.Clear()
+
+
+                End Using
+
+            End Using
+        Catch ex As Exception
+            MsgBox(ex.Message)
+        End Try
+
+
+    End Sub
+
+    Private Sub btnLoad_Click(sender As Object, e As EventArgs) Handles btnLoad.Click
+
+        Dim query As String = "SELECT * FROM museum_db.artifacts_tbl WHERE is_deleted = 0;"
+
+        Try
+            Using conn As New MySqlConnection("server=localhost; userid=root; password=root; database=museum_db;")
+
+                Dim adapter As New MySqlDataAdapter(query, conn)
+                Dim table As New DataTable()
+
+                adapter.Fill(table)
+                DataGridView1.DataSource = table
+
+                DataGridView1.Columns("id").Visible = False
+                DataGridView1.Columns("is_deleted").Visible = False
+
+            End Using
+        Catch ex As Exception
+            MsgBox(ex.Message)
+        End Try
+
+    End Sub
+
+    Private Sub btnUpdate_Click(sender As Object, e As EventArgs) Handles btnUpdate.Click
+
+        Dim query As String = "UPDATE `museum_db`.`artifacts_tbl` 
+                                SET `id` = @id,
+                                    `Artifact` = @Artifact,
+                                    `Origin Country` = @Origin Country 
+                                    `Year Discovered` = @Year Discovered
+                                    `Condition` = @Condition
+                                     WHERE (`id` = @id);"
+
+        Try
+            Using conn As New MySqlConnection("server=localhost; userid=root; password=root; database=museum_db;")
+
+                conn.Open()
+                Using cmd As New MySqlCommand(query, conn)
+
+
+                    cmd.Parameters.AddWithValue("@Artifact", (txtArtifactName.Text))
+                    cmd.Parameters.AddWithValue("@Origin Country", txtCountry.Text)
+                    cmd.Parameters.AddWithValue("@Year Discovered", txtYear)
+                    cmd.Parameters.AddWithValue("@Condition", CInt(cmbCondition.Text))
+
+                    cmd.ExecuteNonQuery()
+
+                    MessageBox.Show("Artfact  updated successfully!")
+
+                    txtId.Clear()
+                    txtArtifactName.Clear()
+                    txtCountry.Clear()
+                    txtYear.Clear()
+
+
+                End Using
+
+            End Using
+        Catch ex As Exception
+            MsgBox(ex.Message)
+        End Try
+
+
+    End Sub
+
+    Private Sub DataGridView1_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles DataGridView1.CellContentDoubleClick
+
+        If e.RowIndex >= 0 Then
+
+            Dim selectedRow As DataGridViewRow = DataGridView1.Rows(e.RowIndex)
+
+
+            txtArtifactName.Text = selectedRow.Cells("Artifact").Value.ToString()
+            txtCountry.Text = selectedRow.Cells("Origin Country").Value.ToString()
+            txtYear.Text = selectedRow.Cells("Year Discovered").Value.ToString()
+            cmbCondition.Text = selectedRow.Cells("Condition").Value.ToString()
+
+        End If
+
+    End Sub
+
+    Private Sub btnDelete_Click(sender As Object, e As EventArgs) Handles btnDelete.Click
+
+        Dim query As String = "UPDATE `museum_db`.`artifacts_tbl` 
+                                WHERE (`id` = @id);"
+
+        Try
+            Using conn As New MySqlConnection("server=localhost; userid=root; password=root; database=museum_db;")
+
+                conn.Open()
+                Using cmd As New MySqlCommand(query, conn)
+
+                    cmd.Parameters.AddWithValue("@id", CInt(txtId.Text))
+
+                    cmd.ExecuteNonQuery()
+
+                    MessageBox.Show("Artfact is deleted successfully!")
+
+                    txtId.Clear()
+                    txtArtifactName.Clear()
+                    txtCountry.Clear()
+                    txtYear.Clear()
+
+
+                End Using
+
+            End Using
+        Catch ex As Exception
+            MsgBox(ex.Message)
+        End Try
+
+    End Sub
+
+    Private Sub DataGridView1_CellContentClick_1(sender As Object, e As DataGridViewCellEventArgs) Handles DataGridView1.CellContentClick
+        If e.RowIndex >= 0 Then
+
+            Dim selectedRow As DataGridViewRow = DataGridView1.Rows(e.RowIndex)
+
+
+            txtArtifactName.Text = selectedRow.Cells("Artifact").Value.ToString()
+            txtCountry.Text = selectedRow.Cells("Country").Value.ToString()
+            txtYear.Text = selectedRow.Cells("Year Discovered").Value.ToString()
+            cmbCondition.Text = selectedRow.Cells("Condition").Value.ToString()
+
+        End If
+    End Sub
+End Class
